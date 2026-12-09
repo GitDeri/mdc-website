@@ -92,6 +92,7 @@ details[open] .plus{transform:rotate(45deg)}
   .sup-det>div:first-child{text-align:center!important}
   /* join */
   .prev-btn{display:flex!important;width:fit-content;margin:0 auto}
+  .book-col{text-align:center}.book-col>p{margin-left:auto!important;margin-right:auto!important}.book-col>div{justify-content:center!important}
   .join-cta{justify-content:center!important;text-align:center}.join-cta>p{flex:1 1 100%;margin:0 0 4px!important}
 }
 
