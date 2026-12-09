@@ -253,6 +253,26 @@
     eo.observe(elevate);
   }
 
+  /* ---------- In-page links: land with the section label just under the header ---------- */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+    var hash = a.getAttribute('href');
+    if (hash.length < 2) return;
+    var target = document.getElementById(hash.slice(1));
+    if (!target) return;
+    e.preventDefault();
+    requestAnimationFrame(function () {
+      var y = 0;
+      if (hash !== '#top') {
+        var label = target.querySelector('p, h2') || target;
+        y = label.getBoundingClientRect().top + (window.scrollY || window.pageYOffset) - (mq('(max-width:700px)') ? 76 : 96);
+      }
+      window.scrollTo({ top: Math.max(0, y), behavior: reduceMotion ? 'auto' : 'smooth' });
+      if (history.replaceState) history.replaceState(null, '', hash);
+    });
+  });
+
   /* ---------- OPUS poster slider ---------- */
   var opus = $('[data-x=opus]'), opusIdx = 0;
   if (opus) {
