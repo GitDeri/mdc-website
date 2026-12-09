@@ -96,21 +96,36 @@
   if (hdr) {
     var mode = 'top', lastY = 0, heroH = hero ? hero.offsetHeight : 860, ticking = false;
     hdr.addEventListener('mouseleave', function () { setMega(false); });
-    var setMode = function (m) {
-      if (m === mode) return;
-      mode = m;
+    var apply = function (m) {
       hdr.classList.remove('stuck', 'hidden');
       if (m !== 'top') hdr.classList.add(m);
-      // Phones: header is always fixed; desktop: scrolls away with the hero
-      hdr.style.position = (m === 'top' && !mq('(max-width:700px)')) ? 'absolute' : 'fixed';
+      hdr.style.position = m === 'top' ? 'absolute' : 'fixed';
       if (hdrIn) hdrIn.style.padding = (m === 'top' ? '20px' : '10px') + ' 24px';
+    };
+    var setMode = function (m) {
+      if (m === mode) return;
+      var from = mode;
+      mode = m;
+      if (m === 'stuck' && from === 'top') {
+        // Start just above the screen, then slide down into place
+        hdr.style.transition = 'none';
+        apply('hidden');
+        void hdr.offsetHeight;
+        hdr.style.transition = '';
+        requestAnimationFrame(function () { requestAnimationFrame(function () { if (mode === 'stuck') apply('stuck'); }); });
+      } else apply(m);
       if (m === 'hidden') { setMega(false); setMenu(false); setFocus(false); }
     };
     var update = function () {
       ticking = false;
       var y = window.scrollY || window.pageYOffset || 0;
       var up = y < lastY - 4, down = y > lastY + 4, m = mode;
-      if (mq('(max-width:700px)')) m = y > 10 ? 'stuck' : 'top'; // phones: never hide; dark bar once scrolling
+      if (mq('(max-width:700px)')) {
+        // Phones: hero header scrolls away with the hero; past the hero the dark bar slides in and stays
+        if (y > heroH - 40) m = 'stuck';
+        else if (y < 120) m = 'top';
+        else if (m === 'stuck') m = 'hidden';
+      }
       else if (y <= heroH) m = 'top';
       else if (up) m = 'stuck';
       else if (down || m === 'top') m = 'hidden';
@@ -120,10 +135,8 @@
     window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
     window.addEventListener('resize', function () {
       heroH = hero ? hero.offsetHeight : 860;
-      hdr.style.position = (mode === 'top' && !mq('(max-width:700px)')) ? 'absolute' : 'fixed';
       update();
     }, { passive: true });
-    hdr.style.position = mq('(max-width:700px)') ? 'fixed' : 'absolute';
     update();
   }
 
