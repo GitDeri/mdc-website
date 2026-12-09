@@ -55,7 +55,7 @@ details[open] .plus{transform:rotate(45deg)}
 .faq summary{transition:color .2s}.faq summary:hover,.faq[open] summary{color:#EBF212}
 
 /* ===== Touch screens (no hover) ===== */
-@media (hover:none){.play-pill{opacity:1;transform:none}}
+@media (hover:none){.vid-card.pill-on .play-pill{opacity:1;transform:none}}
 @media (hover:none),(max-width:700px){
   .pr-watch{display:none}
   .proof-row:hover .pr-res,.proof-row:focus-visible .pr-res{opacity:1;transform:none}

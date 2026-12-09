@@ -178,8 +178,20 @@
   if (card && rows.length) {
     var cardImg = $('img', card);
     var cardText = $$('span:last-of-type > span', card);
+    // Touch screens: first tap on the thumbnail shows the "Watch full performance" button;
+    // only a tap on that button opens the video.
+    var setPill = function (on) { card.classList.toggle('pill-on', on); };
+    card.addEventListener('click', function (e) {
+      if (!isTouch()) return;
+      var onPill = e.target.closest && e.target.closest('.play-pill');
+      if (onPill && card.classList.contains('pill-on')) return; // open the video
+      e.preventDefault();
+      setPill(!card.classList.contains('pill-on'));
+    });
+    document.addEventListener('click', function (e) { if (!card.contains(e.target)) setPill(false); });
     rows.forEach(function (row, i) {
       row.addEventListener('click', function () {
+        setPill(false);
         var d = row.dataset;
         card.href = d.href;
         card.setAttribute('aria-label', 'Watch ' + d.title);
