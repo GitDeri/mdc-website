@@ -28,13 +28,21 @@
     heroBg.style.transform = (megaOpen || textFocus) ? 'scale(1.04)' : 'scale(1)';
     if (heroContent) heroContent.style.opacity = megaOpen ? '0.35' : '1';
   }
+  var isTouch = function () { return mq('(hover: none)'); };
+  var setFocus = function (on) { if (on !== textFocus) { textFocus = on; paintHero(); } };
   if (heroText) {
-    var focusOn = function () { textFocus = true; paintHero(); };
-    var focusOff = function () { textFocus = false; paintHero(); };
-    heroText.addEventListener('mouseenter', focusOn);
-    heroText.addEventListener('mouseleave', focusOff);
-    heroText.addEventListener('focusin', focusOn);
-    heroText.addEventListener('focusout', focusOff);
+    heroText.classList.add('hero-tap');
+    // Desktop: blur while hovering the headline
+    heroText.addEventListener('mouseenter', function () { if (!isTouch()) setFocus(true); });
+    heroText.addEventListener('mouseleave', function () { if (!isTouch()) setFocus(false); });
+    heroText.addEventListener('focusin', function () { if (!isTouch()) setFocus(true); });
+    heroText.addEventListener('focusout', function () { if (!isTouch()) setFocus(false); });
+    // Touch screens: tap the headline to blur, tap again (or anywhere else) to clear.
+    heroText.addEventListener('click', function (e) {
+      if (!isTouch() || (e.target.closest && e.target.closest('a, button'))) return;
+      setFocus(!textFocus);
+    });
+    document.addEventListener('click', function (e) { if (textFocus && !heroText.contains(e.target)) setFocus(false); });
   }
 
   /* ---------- Desktop "Performances" menu ---------- */
@@ -88,7 +96,7 @@
       if (m !== 'top') hdr.classList.add(m);
       hdr.style.position = m === 'top' ? 'absolute' : 'fixed';
       if (hdrIn) hdrIn.style.padding = (m === 'top' ? '20px' : '10px') + ' 24px';
-      if (m === 'hidden') { setMega(false); setMenu(false); }
+      if (m === 'hidden') { setMega(false); setMenu(false); setFocus(false); }
     };
     var update = function () {
       ticking = false;
