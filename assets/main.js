@@ -11,6 +11,13 @@
     return r.bottom > 0 && r.top < (window.innerHeight || 800);
   };
 
+  /* ---------- Always open on the hero ---------- */
+  // Don't let the browser restore an old scroll position or jump to a #section in the address.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (location.hash && history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+  window.scrollTo(0, 0);
+  window.addEventListener('pageshow', function () { window.scrollTo(0, 0); });
+
   /* ---------- Hero video ---------- */
   var heroVideo = $('.hero-video');
   if (heroVideo && !reduceMotion) {
@@ -286,7 +293,6 @@
         y = label.getBoundingClientRect().top + (window.scrollY || window.pageYOffset) - (mq('(max-width:700px)') ? 76 : 96);
       }
       window.scrollTo({ top: Math.max(0, y), behavior: reduceMotion ? 'auto' : 'smooth' });
-      if (history.replaceState) history.replaceState(null, '', hash);
     });
   });
 
