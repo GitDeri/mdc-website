@@ -191,7 +191,12 @@
           r.style.borderLeftColor = on ? '#EBF212' : 'transparent';
           r.style.background = on ? '#202125' : 'transparent';
         });
-        if (mq('(max-width:900px)')) card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+        // Phones and tablets: bring the section label to just under the header so the video is in view
+        if (mq('(max-width:900px)')) {
+          var label = $('#performances p, #performances h2') || card;
+          var y = label.getBoundingClientRect().top + (window.scrollY || window.pageYOffset) - (mq('(max-width:700px)') ? 76 : 96);
+          window.scrollTo({ top: Math.max(0, y), behavior: reduceMotion ? 'auto' : 'smooth' });
+        }
       });
     });
   }
